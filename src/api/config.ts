@@ -4,7 +4,7 @@
 const TEST_BACKEND = 'https://crispy-goldfish-q44v4g95g7rc69p9-3000.app.github.dev/api/v1';
 
 // true = fake data only (no backend needed); false = talk to the real backend.
-const MOCK_BY_DEFAULT = false;
+const MOCK_BY_DEFAULT = true; // demo mode; set VITE_USE_MOCK=false to use the real backend
 
 const envUrl = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim();
 const envMock = (import.meta.env.VITE_USE_MOCK as string | undefined)?.trim();
