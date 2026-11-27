@@ -30,6 +30,8 @@ function AppContent() {
     pageContent = <ListingDetail id={listingMatch[1]} />;
   } else if (sellerMatch) {
     pageContent = <SellerProfile id={sellerMatch[1]} />;
+  } else if (path === '/admin/login') {
+    pageContent = <SignIn mode="admin" />;
   } else if (path === '/admin' || path.startsWith('/admin/')) {
     pageContent = <Admin />;
   } else if (path === '/post') {
@@ -52,7 +54,7 @@ function AppContent() {
   }
 
   // Hide header & footer on dedicated sign in screen for minimal distraction
-  const isSignInScreen = path === '/signin';
+  const isSignInScreen = path === '/signin' || path === '/admin/login';
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900 font-sans antialiased selection:bg-emerald-500 selection:text-white">

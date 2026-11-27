@@ -65,7 +65,7 @@ export const Admin: React.FC = () => {
   // Redirect non-staff home once auth state settles
   useEffect(() => {
     if (!authLoading && (!isAuthenticated || !isStaff)) {
-      navigate('/');
+      navigate('/admin/login');
     }
   }, [authLoading, isAuthenticated, isStaff]);
 

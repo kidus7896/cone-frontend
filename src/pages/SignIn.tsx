@@ -13,13 +13,17 @@ import { useAuth } from '../context/AuthContext';
 import { useRouter } from '../context/RouterContext';
 import { useLanguage } from '../context/LanguageContext';
 import { ErrorMessage } from '../components/ErrorMessage';
+import { USE_MOCK } from '../api/config';
 
-export const SignIn: React.FC = () => {
-  const { loginWithOtp, verifyMfa, requestOtp, isAuthenticated } = useAuth();
+// "customer" is the normal sign-in. "admin" is the separate staff sign-in at /admin/login:
+// it never creates accounts and always ends in the admin area.
+export const SignIn: React.FC<{ mode?: 'customer' | 'admin' }> = ({ mode = 'customer' }) => {
+  const isAdminMode = mode === 'admin';
+  const { loginWithOtp, verifyMfa, requestOtp, isAuthenticated, user, logout } = useAuth();
   const { navigate, queryParams, setMeta } = useRouter();
   const { t } = useLanguage();
 
-  const redirectPath = queryParams.get('redirect') || '/';
+  const redirectPath = isAdminMode ? '/admin' : queryParams.get('redirect') || '/';
 
   // Step 1: phone input, Step 2: 6-digit SMS OTP, Step 3: 6-digit Staff MFA Authenticator code
   const [step, setStep] = useState<'phone' | 'verify' | 'mfa'>('phone');
@@ -44,12 +48,17 @@ export const SignIn: React.FC = () => {
   const mfaInputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
   useEffect(() => {
-    setMeta('Sign In to Cone - Addis Ababa Classifieds', 'Sign in with your Ethiopian mobile phone number.');
+    if (isAdminMode) {
+      setMeta('Staff sign-in - Cone', 'Cone staff sign-in.');
+    } else {
+      setMeta('Sign In to Cone - Addis Ababa Classifieds', 'Sign in with your Ethiopian mobile phone number.');
+    }
 
-    if (isAuthenticated) {
+    const isStaff = user?.role === 'moderator' || user?.role === 'super_admin';
+    if (isAuthenticated && (!isAdminMode || isStaff)) {
       navigate(redirectPath);
     }
-  }, [isAuthenticated, redirectPath]);
+  }, [isAuthenticated, redirectPath, isAdminMode, user]);
 
   // Network detection as user types
   useEffect(() => {
@@ -162,7 +171,7 @@ export const SignIn: React.FC = () => {
       return;
     }
 
-    if (!privacyConsent) {
+    if (!isAdminMode && !privacyConsent) {
       setError({
         code: 'CONSENT_REQUIRED',
         message: t.auth.privacyError,
@@ -173,7 +182,26 @@ export const SignIn: React.FC = () => {
 
     try {
       setIsLoading(true);
-      const res = await loginWithOtp(phone, code, privacyConsent);
+      // The staff page never creates accounts, so it never sends consent.
+      const res = await loginWithOtp(phone, code, isAdminMode ? false : privacyConsent);
+      if (!isAdminMode && res.mfaRequired) {
+        // Staff accounts have their own sign-in page; keep this page free of any staff steps.
+        setStep('phone');
+        setOtpDigits(['', '', '', '', '', '']);
+        setError({
+          code: 'USE_STAFF_SIGN_IN',
+          message: 'This number cannot sign in here. If you are a Cone team member, use the staff sign-in page.',
+        });
+        return;
+      }
+      if (isAdminMode && !res.mfaRequired) {
+        // A normal customer account: sign it out again and refuse.
+        await logout();
+        setStep('phone');
+        setOtpDigits(['', '', '', '', '', '']);
+        setError({ code: 'NOT_STAFF', message: 'This number is not a staff account.' });
+        return;
+      }
       if (res.mfaRequired) {
         setMfaToken(res.mfaToken);
         setMfaDigits(['', '', '', '', '', '']);
@@ -186,7 +214,11 @@ export const SignIn: React.FC = () => {
       }
       navigate(redirectPath);
     } catch (err: any) {
-      setError(err);
+      if (isAdminMode && err?.fields?.consent) {
+        setError({ code: 'NOT_STAFF', message: 'This number is not a staff account.' });
+      } else {
+        setError(err);
+      }
     } finally {
       setIsLoading(false);
     }
@@ -210,11 +242,7 @@ export const SignIn: React.FC = () => {
     try {
       setIsLoading(true);
       const staffUser = await verifyMfa(mfaToken, code);
-      if (redirectPath === '/' && (staffUser.role === 'moderator' || staffUser.role === 'super_admin')) {
-        navigate('/admin');
-      } else {
-        navigate(redirectPath);
-      }
+      navigate(staffUser.role === 'moderator' || staffUser.role === 'super_admin' ? '/admin' : '/');
     } catch (err: any) {
       setError(err);
     } finally {
@@ -231,15 +259,17 @@ export const SignIn: React.FC = () => {
     }
   };
 
-  const heading =
-    step === 'phone'
+  const heading = isAdminMode && step === 'phone'
+    ? 'Staff sign-in'
+    : step === 'phone'
       ? t.auth.signInTitle
       : step === 'verify'
       ? t.auth.verifyTitle
       : t.auth.mfaTitle;
 
-  const subheading =
-    step === 'phone'
+  const subheading = isAdminMode && step === 'phone'
+    ? 'For Cone moderators and administrators only.'
+    : step === 'phone'
       ? t.auth.signInSub
       : step === 'verify'
       ? t.auth.verifySub.replace('{phone}', phone)
@@ -317,7 +347,7 @@ export const SignIn: React.FC = () => {
                 <p className="text-[11px] text-slate-500 mt-1.5">{t.auth.phoneHint}</p>
               </div>
 
-              {/* Privacy consent checkbox */}
+              {!isAdminMode && (
               <div className="pt-2">
                 <label className="flex items-start gap-2.5 cursor-pointer">
                   <input
@@ -334,6 +364,7 @@ export const SignIn: React.FC = () => {
                   <p className="text-xs text-rose-600 mt-1 font-medium">{error.fields.privacy_consent}</p>
                 )}
               </div>
+              )}
 
               {/* Submit Button */}
               <button
@@ -345,35 +376,40 @@ export const SignIn: React.FC = () => {
                 <ArrowRight className="h-4 w-4" />
               </button>
 
-              {/* Quick sample phone buttons for fast demo */}
-              <div className="pt-4 border-t border-slate-100">
-                <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">
-                  Quick demo phone:
+              {/* Demo shortcuts: only in sample-data mode. Staff numbers appear only on the staff page. */}
+              {USE_MOCK && (
+                <div className="pt-4 border-t border-slate-100">
+                  <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">
+                    Demo mode
+                  </div>
+                  {isAdminMode ? (
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setPhone('0911238888')}
+                        className="rounded-lg bg-slate-100 hover:bg-slate-200 py-1.5 px-2 text-xs font-mono font-medium text-slate-700"
+                      >
+                        Moderator
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setPhone('0911239999')}
+                        className="rounded-lg bg-emerald-50 hover:bg-emerald-100 py-1.5 px-2 text-xs font-mono font-semibold text-emerald-800 border border-emerald-200"
+                      >
+                        Super admin
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setPhone('0911234567')}
+                      className="rounded-lg bg-slate-100 hover:bg-slate-200 py-1.5 px-3 text-xs font-mono font-medium text-slate-700"
+                    >
+                      Use a sample number
+                    </button>
+                  )}
                 </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setPhone('0911234567')}
-                    className="rounded-lg bg-slate-100 hover:bg-slate-200 py-1.5 px-2 text-xs font-mono font-medium text-slate-700"
-                  >
-                    User: 091 123 4567
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setPhone('0911238888')}
-                    className="rounded-lg bg-slate-100 hover:bg-slate-200 py-1.5 px-2 text-xs font-mono font-medium text-slate-700"
-                  >
-                    Mod: 091 123 8888
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setPhone('0911239999')}
-                    className="col-span-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 py-1.5 px-2 text-xs font-mono font-semibold text-emerald-800 border border-emerald-200"
-                  >
-                    Super Admin: 091 123 9999
-                  </button>
-                </div>
-              </div>
+              )}
             </form>
           ) : step === 'verify' ? (
             /* STEP 2: 6-digit SMS code */
@@ -410,7 +446,7 @@ export const SignIn: React.FC = () => {
                 )}
               </div>
 
-              {/* Mock hint button */}
+              {USE_MOCK && (
               <div className="rounded-xl bg-emerald-50 p-3 border border-emerald-200 flex items-center justify-between text-xs text-emerald-800">
                 <div className="flex items-center gap-1.5">
                   <Sparkles className="h-4 w-4 text-emerald-600 flex-shrink-0" />
@@ -424,6 +460,7 @@ export const SignIn: React.FC = () => {
                   Autofill
                 </button>
               </div>
+              )}
 
               {/* Verify Button */}
               <button
@@ -536,7 +573,7 @@ export const SignIn: React.FC = () => {
           {/* Safe authentication badge */}
           <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-center gap-1.5 text-[11px] text-slate-400">
             <ShieldCheck className="h-4 w-4 text-emerald-600" />
-            <span>Encrypted Ethiopian SMS verification • Staff 2FA supported</span>
+            <span>{isAdminMode ? 'Staff access is logged' : 'Encrypted Ethiopian SMS verification'}</span>
           </div>
         </div>
       </div>
