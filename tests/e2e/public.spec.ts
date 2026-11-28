@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 test.describe('public site', () => {
   test('home page loads with search and no error banner', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByPlaceholder(/Search cars, phones/i).first()).toBeVisible();
+    await expect(page.locator('input[placeholder*="Search cars, phones"]:visible').first()).toBeVisible();
     await expect(page.getByText(/ERROR \(/i)).toHaveCount(0);
   });
 
