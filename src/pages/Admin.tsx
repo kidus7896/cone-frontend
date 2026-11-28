@@ -138,7 +138,7 @@ export const Admin: React.FC = () => {
         </div>
 
         {/* Mobile / Tablet Top Tab Bar */}
-        <div className="mx-auto max-w-7xl mt-4 lg:hidden overflow-x-auto no-scrollbar">
+        <div data-testid="admin-tabs-mobile" className="mx-auto max-w-7xl mt-4 lg:hidden overflow-x-auto no-scrollbar">
           <div className="flex items-center gap-1.5 pb-1 min-w-max">
             {visibleNavItems.map((item) => {
               const Icon = item.icon;

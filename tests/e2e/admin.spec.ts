@@ -12,6 +12,10 @@ async function staffSignIn(page: Page, phone: string) {
   await expect(page).toHaveURL(/\/admin$/);
 }
 
+// The tab list is a side menu on wide screens and a top bar on narrow ones; only one is visible.
+const visibleTabs = (page: Page) =>
+  page.locator('[data-testid="admin-nav"]:visible, [data-testid="admin-tabs-mobile"]:visible');
+
 test.describe('admin', () => {
   test('signed-out visitors are sent to the staff sign-in', async ({ page }) => {
     await page.goto('/admin');
@@ -36,16 +40,16 @@ test.describe('admin', () => {
   test('super admin sees every tab', async ({ page }) => {
     await staffSignIn(page, '0911239999');
     for (const tab of ['Dashboard', 'Moderation Queue', 'Reports', 'Users', 'Categories', 'Areas', 'Settings', 'Audit Log']) {
-      await expect(page.getByRole('button', { name: tab }).or(page.getByRole('link', { name: tab })).first()).toBeVisible();
+      await expect(visibleTabs(page).getByText(tab, { exact: true })).toBeVisible();
     }
   });
 
   test('moderator does not see super-admin tabs', async ({ page }) => {
     await staffSignIn(page, '0911238888');
-    const nav = page.getByTestId('admin-nav');
-    await expect(nav.getByText('Moderation Queue')).toBeVisible();
+    const tabs = visibleTabs(page);
+    await expect(tabs.getByText('Moderation Queue')).toBeVisible();
     for (const tab of ['Categories', 'Areas', 'Settings', 'Audit Log']) {
-      await expect(nav.getByText(tab, { exact: true })).toHaveCount(0);
+      await expect(tabs.getByText(tab, { exact: true })).toHaveCount(0);
     }
   });
 
