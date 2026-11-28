@@ -167,7 +167,7 @@ export const Admin: React.FC = () => {
         <div className="lg:flex lg:items-start lg:gap-6">
           {/* Desktop Sidebar */}
           <aside className="hidden lg:block w-60 flex-shrink-0 sticky top-28">
-            <nav className="rounded-2xl border border-slate-200 bg-white p-2 shadow-2xs space-y-1">
+            <nav data-testid="admin-nav" className="rounded-2xl border border-slate-200 bg-white p-2 shadow-2xs space-y-1">
               {visibleNavItems.map((item) => {
                 const Icon = item.icon;
                 const isActive = activeTab === item.id;

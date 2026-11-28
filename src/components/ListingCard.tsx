@@ -92,6 +92,7 @@ export const ListingCard: React.FC<ListingCardProps> = ({ listing, onFavoriteTog
 
   return (
     <div
+      data-testid="listing-card"
       onClick={handleCardClick}
       className="group flex flex-col overflow-hidden rounded-xl sm:rounded-2xl border border-slate-200/80 bg-white shadow-xs transition-all duration-200 hover:-translate-y-1 hover:border-emerald-300 hover:shadow-lg cursor-pointer"
     >

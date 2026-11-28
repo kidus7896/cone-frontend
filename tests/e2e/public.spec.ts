@@ -9,15 +9,14 @@ test.describe('public site', () => {
 
   test('browse page shows ads', async ({ page }) => {
     await page.goto('/browse');
-    await expect(page.locator('a[href^="/listing/"], [data-listing-card]').first()).toBeVisible();
+    await expect(page.getByTestId('listing-card').first()).toBeVisible();
   });
 
   test('an ad opens on its own address', async ({ page }) => {
     await page.goto('/browse');
-    const first = page.locator('a[href^="/listing/"]').first();
+    const first = page.getByTestId('listing-card').first();
     await expect(first).toBeVisible();
-    const href = await first.getAttribute('href');
-    await page.goto(href!);
+    await first.click();
     await expect(page).toHaveURL(/\/listing\//);
     await expect(page.getByText(/ETB|Birr/i).first()).toBeVisible();
   });

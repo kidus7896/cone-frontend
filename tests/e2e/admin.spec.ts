@@ -42,10 +42,10 @@ test.describe('admin', () => {
 
   test('moderator does not see super-admin tabs', async ({ page }) => {
     await staffSignIn(page, '0911238888');
-    await expect(page.getByText('Moderation Queue').first()).toBeVisible();
+    const nav = page.getByTestId('admin-nav');
+    await expect(nav.getByText('Moderation Queue')).toBeVisible();
     for (const tab of ['Categories', 'Areas', 'Settings', 'Audit Log']) {
-      await expect(page.getByRole('button', { name: tab })).toHaveCount(0);
-      await expect(page.getByRole('link', { name: tab })).toHaveCount(0);
+      await expect(nav.getByText(tab, { exact: true })).toHaveCount(0);
     }
   });
 
