@@ -1,0 +1,30 @@
+{
+  "expo": {
+    "name": "Cone",
+    "slug": "cone",
+    "version": "1.0.0",
+    "scheme": "cone",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": false,
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Cone needs your photos so you can add pictures to your ad.",
+          "cameraPermission": "Cone needs the camera so you can take pictures for your ad."
+        }
+      ]
+    ],
+    "android": {
+      "package": "com.cone.marketplace",
+      "versionCode": 1,
+      "adaptiveIcon": { "backgroundColor": "#059669" }
+    },
+    "extra": {
+      "apiUrl": "https://crispy-goldfish-q44v4g95g7rc69p9-3000.app.github.dev/api/v1"
+    }
+  }
+}
