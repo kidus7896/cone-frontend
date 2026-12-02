@@ -85,6 +85,8 @@ async function request<T>(method: string, path: string, opts: Options = {}): Pro
   const headers: Record<string, string> = {
     Accept: 'application/json',
     'X-Device-Id': await getDeviceId(),
+    // Skips the GitHub Codespaces "forwarded port" warning page when testing against a Codespace.
+    'X-Tunnel-Skip-AntiPhishing-Page': 'true',
   };
   if (token) headers.Authorization = `Bearer ${token}`;
   let body: BodyInit | undefined;
@@ -111,7 +113,7 @@ async function request<T>(method: string, path: string, opts: Options = {}): Pro
     } catch {
       throw new ApiError(
         'bad_response',
-        'The server sent an unexpected reply. It may be asleep or its address may have changed.',
+        `The server sent an unexpected reply (status ${res.status}: ${text.replace(/\s+/g, ' ').slice(0, 90)}). It may be asleep or its address may have changed.`,
         res.status
       );
     }
