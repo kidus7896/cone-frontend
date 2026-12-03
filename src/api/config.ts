@@ -21,4 +21,19 @@ function withApiPrefix(url: string): string {
 }
 
 export const API_BASE_URL = withApiPrefix(envUrlUsable ? envUrl! : TEST_BACKEND);
-export const USE_MOCK = envMock === 'true' ? true : envMock === 'false' ? false : MOCK_BY_DEFAULT;
+// Real-backend switch for testing the deployed demo without rebuilding:
+//   open the site with ?live=1 to use the real backend (remembered in this browser),
+//   open it with ?live=0 to go back to sample data.
+function liveRequested(): boolean {
+  try {
+    const q = new URLSearchParams(window.location.search).get('live');
+    if (q === '1') localStorage.setItem('cone_live', '1');
+    if (q === '0') localStorage.removeItem('cone_live');
+    return localStorage.getItem('cone_live') === '1';
+  } catch {
+    return false;
+  }
+}
+
+export const USE_MOCK =
+  envMock === 'true' ? true : envMock === 'false' ? false : liveRequested() ? false : MOCK_BY_DEFAULT;
