@@ -1066,7 +1066,8 @@ class ConeApiClient {
     }
 
     const staffDemoPhone = /(9999|8888)$/.test(phone.replace(/\D/g, ''));
-    if (!privacyConsent && !(this.useMock && staffDemoPhone)) {
+    // The real server decides whether consent is needed (only for brand-new accounts).
+    if (this.useMock && !privacyConsent && !staffDemoPhone) {
       throw new ConeApiError(
         'CONSENT_REQUIRED',
         'You must accept the terms of service and privacy consent to continue.',
