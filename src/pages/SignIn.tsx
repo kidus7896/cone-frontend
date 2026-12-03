@@ -295,6 +295,14 @@ export const SignIn: React.FC<{ mode?: 'customer' | 'admin' }> = ({ mode = 'cust
         <p className="mt-1.5 text-center text-xs text-slate-500 max-w-sm mx-auto">
           {subheading}
         </p>
+        {isAdminMode && (
+          <p
+            data-testid="data-mode"
+            className={`mt-2 text-center text-[11px] font-bold ${USE_MOCK ? 'text-amber-600' : 'text-emerald-700'}`}
+          >
+            {USE_MOCK ? 'Sample data (demo). Add ?live=1 to the address to use the real server.' : 'Connected to the real server.'}
+          </p>
+        )}
       </div>
 
       <div className="mt-6 sm:mx-auto sm:w-full sm:max-w-md">
