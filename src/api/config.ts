@@ -35,5 +35,11 @@ function liveRequested(): boolean {
   }
 }
 
-export const USE_MOCK =
-  envMock === 'true' ? true : envMock === 'false' ? false : liveRequested() ? false : MOCK_BY_DEFAULT;
+// ?live=1 wins over everything else, so the demo site can always be switched to the real server.
+export const USE_MOCK = liveRequested()
+  ? false
+  : envMock === 'true'
+    ? true
+    : envMock === 'false'
+      ? false
+      : MOCK_BY_DEFAULT;
