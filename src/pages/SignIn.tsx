@@ -13,7 +13,7 @@ import { useAuth } from '../context/AuthContext';
 import { useRouter } from '../context/RouterContext';
 import { useLanguage } from '../context/LanguageContext';
 import { ErrorMessage } from '../components/ErrorMessage';
-import { USE_MOCK } from '../api/config';
+import { USE_MOCK, API_BASE_URL } from '../api/config';
 
 // "customer" is the normal sign-in. "admin" is the separate staff sign-in at /admin/login:
 // it never creates accounts and always ends in the admin area.
@@ -300,7 +300,7 @@ export const SignIn: React.FC<{ mode?: 'customer' | 'admin' }> = ({ mode = 'cust
             data-testid="data-mode"
             className={`mt-2 text-center text-[11px] font-bold ${USE_MOCK ? 'text-amber-600' : 'text-emerald-700'}`}
           >
-            {USE_MOCK ? 'Sample data (demo). Add ?live=1 to the address to use the real server.' : 'Connected to the real server.'}
+            {USE_MOCK ? 'Sample data (demo). Add ?live=1 to the address to use the real server.' : `Connected to the real server: ${API_BASE_URL.replace(/^https?:\/\//, '').replace(/\/api\/v1$/, '')}`}
           </p>
         )}
       </div>
