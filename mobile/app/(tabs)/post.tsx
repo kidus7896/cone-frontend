@@ -138,9 +138,23 @@ export default function Post() {
           );
         }
       }
-      await api.submitListing(created.id);
+      const result = await api.submitListing(created.id);
       reset();
-      Alert.alert('Ad sent for review', 'We check every ad. Most are approved within a few hours.', [
+      if (result.status === 'active') {
+        Alert.alert('Your ad is live!', 'Buyers can see it now.', [
+          { text: 'See my ads', onPress: () => router.push('/my-listings') },
+          { text: 'OK' },
+        ]);
+        return;
+      }
+      if (result.status === 'rejected') {
+        Alert.alert('Your ad was not approved', result.rejectReason || 'This ad cannot be shown on Cone.', [
+          { text: 'See my ads', onPress: () => router.push('/my-listings') },
+          { text: 'OK' },
+        ]);
+        return;
+      }
+      Alert.alert('Ad sent for review', 'We are checking your ad. If a person needs to look at it, this usually takes a few hours.', [
         { text: 'See my ads', onPress: () => router.push('/my-listings') },
         { text: 'OK' },
       ]);
@@ -256,7 +270,7 @@ export default function Post() {
 
         <Button title="Submit for review" onPress={submit} loading={busy} style={{ marginTop: 6 }} />
         <Text style={{ color: colors.muted, fontSize: 12, textAlign: 'center', marginTop: 10 }}>
-          Every ad is checked by our team before it goes live.
+          Ads are checked automatically. Most go live within seconds.
         </Text>
       </ScrollView>
 

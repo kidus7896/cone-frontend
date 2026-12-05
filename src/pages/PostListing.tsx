@@ -78,6 +78,7 @@ export const PostListing: React.FC = () => {
   const [globalError, setGlobalError] = useState<any>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [isSubmittedSuccess, setIsSubmittedSuccess] = useState<boolean>(false);
+  const [submitResult, setSubmitResult] = useState<{ status: string; reason?: string } | null>(null);
 
   // Redirect to sign in if not authenticated
   useEffect(() => {
@@ -397,7 +398,8 @@ export const PostListing: React.FC = () => {
       setGlobalError(null);
       setFieldErrors({});
 
-      await apiClient.submitListing(draftListingId);
+      const submitted = await apiClient.submitListing(draftListingId);
+      setSubmitResult({ status: submitted.status, reason: submitted.rejection_reason });
       setIsSubmittedSuccess(true);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err: any) {
@@ -435,17 +437,32 @@ export const PostListing: React.FC = () => {
             <CheckCircle className="h-9 w-9" />
           </div>
 
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight">
-            Listing Submitted!
+          <h1 className="text-2xl font-black text-slate-900 tracking-tight" data-testid="submit-result">
+            {submitResult?.status === 'active'
+              ? 'Your ad is live!'
+              : submitResult?.status === 'rejected'
+                ? 'Your ad was not approved'
+                : 'Listing Submitted!'}
           </h1>
 
-          <div className="mt-4 rounded-xl bg-emerald-50 border border-emerald-200/80 p-4 text-xs font-semibold text-emerald-900 leading-relaxed">
-            Your ad is waiting for review. We usually review within a day.
-          </div>
-
-          <p className="mt-3 text-xs text-slate-500 leading-relaxed">
-            Our Addis Ababa moderation team verifies ads to keep Cone safe from scams, spam, and counterfeit goods.
-          </p>
+          {submitResult?.status === 'rejected' ? (
+            <div className="mt-4 rounded-xl bg-rose-50 border border-rose-200/80 p-4 text-xs font-semibold text-rose-900 leading-relaxed">
+              {submitResult.reason || 'This ad cannot be shown on Cone.'}
+            </div>
+          ) : submitResult?.status === 'active' ? (
+            <div className="mt-4 rounded-xl bg-emerald-50 border border-emerald-200/80 p-4 text-xs font-semibold text-emerald-900 leading-relaxed">
+              Buyers can see it now.
+            </div>
+          ) : (
+            <>
+              <div className="mt-4 rounded-xl bg-emerald-50 border border-emerald-200/80 p-4 text-xs font-semibold text-emerald-900 leading-relaxed">
+                Your ad is waiting for review. We usually review within a day.
+              </div>
+              <p className="mt-3 text-xs text-slate-500 leading-relaxed">
+                Our Addis Ababa moderation team verifies ads to keep Cone safe from scams, spam, and counterfeit goods.
+              </p>
+            </>
+          )}
 
           <div className="mt-8 flex flex-col gap-2.5">
             <button
@@ -1058,7 +1075,7 @@ export const PostListing: React.FC = () => {
                   3. Review Your Listing
                 </h2>
                 <p className="text-xs text-slate-500">
-                  Check all details before submitting. Your listing will be reviewed by our Addis team before going live.
+                  Check all details before submitting. Ads are checked automatically and most go live within seconds.
                 </p>
               </div>
 
@@ -1151,7 +1168,7 @@ export const PostListing: React.FC = () => {
               <div className="rounded-xl bg-slate-900 text-white p-4 text-xs space-y-1">
                 <div className="font-bold text-emerald-400">What happens next?</div>
                 <p className="text-slate-300 leading-relaxed">
-                  Upon submission, your ad will enter our moderation queue with status <strong>Waiting for review</strong>. We inspect all posts for authentic Addis Ababa contact details and compliance. Most ads are approved within a few hours.
+                  Upon submission, your ad is checked automatically: photos, title and description. Most ads go live within seconds. If we are unsure, a person reviews it, usually within a day.
                 </p>
               </div>
             </div>

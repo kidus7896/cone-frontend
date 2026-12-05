@@ -1909,14 +1909,14 @@ class ConeApiClient {
       }
 
       const fields: Record<string, string> = {};
-      if (!listing.title || listing.title.length < 5) {
-        fields.title = 'Title must be at least 5 characters long';
+      if (!listing.title || listing.title.length < 3) {
+        fields.title = 'Title must be at least 3 characters long';
       } else if (listing.title.length > 120) {
         fields.title = 'Title cannot exceed 120 characters';
       }
 
-      if (!listing.description || listing.description.length < 20) {
-        fields.description = 'Description must be at least 20 characters long';
+      if (!listing.description || listing.description.length < 5) {
+        fields.description = 'Description must be at least 5 characters long';
       }
 
       if (!listing.price || listing.price <= 0) {
