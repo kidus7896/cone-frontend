@@ -21,6 +21,28 @@ test.describe('customer sign-in', () => {
     await expect(page).not.toHaveURL(/\/signin/);
   });
 
+  test('a new customer must give a name and area before continuing', async ({ page }) => {
+    await page.goto('/signin');
+    await requestCode(page, '0911234567');
+    await fillSixDigits(page);
+    await page.getByRole('button', { name: 'Verify & Sign In' }).click();
+    await expect(page.getByTestId('welcome-heading')).toBeVisible();
+
+    // Nothing filled in: blocked, with messages
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await expect(page.getByText(/choose your area/i)).toBeVisible();
+    await expect(page.getByTestId('welcome-heading')).toBeVisible();
+
+    // Visiting another page sends them back
+    await page.goto('/post');
+    await expect(page.getByTestId('welcome-heading')).toBeVisible();
+
+    await page.getByPlaceholder('e.g. Abebe Kebede').fill('Abebe Kebede');
+    await page.locator('select').selectOption({ value: 'Bole' });
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await expect(page.getByTestId('welcome-heading')).toHaveCount(0);
+  });
+
   test('a staff number is refused here and sent to the staff page', async ({ page }) => {
     await page.goto('/signin');
     await requestCode(page, '0911239999');

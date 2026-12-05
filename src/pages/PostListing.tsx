@@ -170,8 +170,8 @@ export const PostListing: React.FC = () => {
   const validateStep1 = (): boolean => {
     const errs: Record<string, string> = {};
 
-    if (!title.trim() || title.trim().length < 5) {
-      errs.title = 'Title must be at least 5 characters long';
+    if (!title.trim() || title.trim().length < 3) {
+      errs.title = 'Title must be at least 3 characters long';
     } else if (title.trim().length > 120) {
       errs.title = 'Title must not exceed 120 characters';
     }
@@ -191,8 +191,8 @@ export const PostListing: React.FC = () => {
       errs.price = 'Please enter a valid whole number in Ethiopian Birr (ETB)';
     }
 
-    if (!description.trim() || description.trim().length < 20) {
-      errs.description = 'Description must be at least 20 characters long';
+    if (!description.trim() || description.trim().length < 5) {
+      errs.description = 'Description must be at least 5 characters long';
     }
 
     // Required extra fields
@@ -588,7 +588,7 @@ export const PostListing: React.FC = () => {
                   {fieldErrors.title ? (
                     <span className="text-rose-600 font-semibold">{fieldErrors.title}</span>
                   ) : (
-                    <span className="text-slate-400">5 to 120 characters</span>
+                    <span className="text-slate-400">3 to 120 characters</span>
                   )}
                   <span className="text-slate-400 font-mono">{title.length}/120</span>
                 </div>
@@ -827,7 +827,7 @@ export const PostListing: React.FC = () => {
                   {fieldErrors.description ? (
                     <span className="text-rose-600 font-semibold">{fieldErrors.description}</span>
                   ) : (
-                    <span className="text-slate-400">At least 20 characters</span>
+                    <span className="text-slate-400">At least 5 characters</span>
                   )}
                   <span className="text-slate-400 font-mono">{description.length} chars</span>
                 </div>

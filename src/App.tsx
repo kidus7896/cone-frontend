@@ -1,6 +1,8 @@
 import React from 'react';
 import { RouterProvider, useRouter } from './context/RouterContext';
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import { isProfileComplete } from './utils/profile';
+import { ProfileSetup } from './pages/ProfileSetup';
 import { LanguageProvider } from './context/LanguageContext';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
@@ -18,7 +20,16 @@ import { Account } from './pages/Account';
 import { Admin } from './pages/Admin';
 
 function AppContent() {
-  const { path } = useRouter();
+  const { path, navigate } = useRouter();
+  const { user, isAuthenticated, isLoading: authLoading } = useAuth();
+
+  // New customers must give a name and area before using the site.
+  React.useEffect(() => {
+    if (authLoading || !isAuthenticated || !user) return;
+    if (user.role !== 'user' || isProfileComplete(user)) return;
+    if (path === '/welcome' || path === '/signin' || path === '/admin/login') return;
+    navigate('/welcome?redirect=' + encodeURIComponent(path));
+  }, [authLoading, isAuthenticated, user, path]);
 
   // Match routes
   const listingMatch = path.match(/^\/listing\/([^/?#]+)/);
@@ -34,6 +45,8 @@ function AppContent() {
     pageContent = <SignIn mode="admin" />;
   } else if (path === '/admin' || path.startsWith('/admin/')) {
     pageContent = <Admin />;
+  } else if (path === '/welcome') {
+    pageContent = <ProfileSetup />;
   } else if (path === '/post') {
     pageContent = <PostListing />;
   } else if (path === '/my/listings') {
@@ -54,7 +67,7 @@ function AppContent() {
   }
 
   // Hide header & footer on dedicated sign in screen for minimal distraction
-  const isSignInScreen = path === '/signin' || path === '/admin/login';
+  const isSignInScreen = path === '/signin' || path === '/admin/login' || path === '/welcome';
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900 font-sans antialiased selection:bg-emerald-500 selection:text-white">
