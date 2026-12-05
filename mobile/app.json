@@ -21,10 +21,22 @@
     "android": {
       "package": "com.cone.marketplace",
       "versionCode": 1,
-      "adaptiveIcon": { "backgroundColor": "#059669" }
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundImage": "./assets/adaptive-bg.png"
+      }
     },
     "extra": {
       "apiUrl": "https://crispy-goldfish-q44v4g95g7rc69p9-3000.app.github.dev/api/v1"
+    },
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
     }
   }
 }
