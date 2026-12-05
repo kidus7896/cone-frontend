@@ -75,13 +75,13 @@ export default function Post() {
   const validate = (): Record<string, string> => {
     const e: Record<string, string> = {};
     if (photos.length === 0) e.photos = 'Add at least one photo';
-    if (title.trim().length < 5) e.title = 'Title must be at least 5 characters';
+    if (title.trim().length < 3) e.title = 'Title must be at least 3 characters';
     if (!parent) e.category = 'Choose a category';
     else if (!leaf) e.subcategory = 'Choose a subcategory';
     if (!areaId) e.area = 'Choose an area';
     const n = Number(price);
     if (!price || Number.isNaN(n) || n < 1) e.price = 'Enter a price of at least 1 ETB';
-    if (description.trim().length < 20) e.description = 'Description must be at least 20 characters';
+    if (description.trim().length < 5) e.description = 'Description must be at least 5 characters';
     for (const f of fieldDefs) {
       if (f.required && !(attrs[f.key] ?? '').trim()) e[`attr:${f.key}`] = `${f.label} is required`;
     }
@@ -243,7 +243,7 @@ export default function Post() {
           </View>
         ))}
 
-        <Field label="Description" value={description} onChangeText={setDescription} multiline maxLength={5000} placeholder="Describe the item: condition, what is included, why you are selling..." error={errors.description} hint={`${description.trim().length} characters (at least 20)`} />
+        <Field label="Description" value={description} onChangeText={setDescription} multiline maxLength={5000} placeholder="Describe the item: condition, what is included, why you are selling..." error={errors.description} hint={`${description.trim().length} characters (at least 5)`} />
 
         <Text style={{ fontSize: 16, fontWeight: '800', color: colors.text, marginBottom: 8 }}>How buyers contact you</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 14 }}>
