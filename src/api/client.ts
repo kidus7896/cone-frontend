@@ -1636,9 +1636,9 @@ class ConeApiClient {
    * Create a new draft listing (POST /listings)
    */
   async createDraft(payload: CreateDraftPayload): Promise<Listing> {
-    if (!payload.title || payload.title.trim().length < 5) {
+    if (!payload.title || payload.title.trim().length < 3) {
       throw new ConeApiError('VALIDATION_ERROR', 'Title must be between 5 and 120 characters.', {
-        title: 'Title must be at least 5 characters long',
+        title: 'Title must be at least 3 characters long',
       });
     }
     if (!payload.categoryId) {
