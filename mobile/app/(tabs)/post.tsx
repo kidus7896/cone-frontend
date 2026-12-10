@@ -43,7 +43,7 @@ export default function Post() {
   if (!user) {
     return (
       <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.bg, padding: 16 }}>
-        <Empty icon="add-circle-outline" title="Sign in to post an ad" text="It takes a minute. We send you a code by SMS." />
+        <Empty icon="add-circle-outline" title="Sign in to post an ad" text="It takes a minute. We email you a code." />
         <Button title="Sign in" onPress={() => router.push('/signin')} />
       </SafeAreaView>
     );
@@ -262,7 +262,7 @@ export default function Post() {
         <Text style={{ fontSize: 16, fontWeight: '800', color: colors.text, marginBottom: 8 }}>How buyers contact you</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 14 }}>
           <Switch value={showPhone} onValueChange={setShowPhone} trackColor={{ true: colors.primary, false: '#cbd5e1' }} />
-          <Text style={{ marginLeft: 10, color: '#334155', flex: 1 }}>Show my phone number ({user.phone})</Text>
+          <Text style={{ marginLeft: 10, color: '#334155', flex: 1 }}>Show my phone number{user.phone ? ` (${user.phone})` : ''}</Text>
         </View>
         <Field label="Telegram username (optional)" value={telegram} onChangeText={setTelegram} placeholder="@username" />
         <Field label="Email (optional)" value={email} onChangeText={setEmail} keyboardType="email-address" error={errors.email} />

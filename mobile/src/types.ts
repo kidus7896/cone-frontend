@@ -56,7 +56,7 @@ export interface Listing {
 export interface User {
   id: string;
   name: string | null;
-  phone: string;
+  phone?: string | null;
   email?: string | null;
   role: 'user' | 'moderator' | 'super_admin';
   status?: string;

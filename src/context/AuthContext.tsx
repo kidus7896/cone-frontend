@@ -7,9 +7,9 @@ interface AuthContextType {
   token: string | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  loginWithOtp: (phone: string, code: string, privacyConsent: boolean) => Promise<VerifyOtpResponse>;
+  loginWithOtp: (email: string, code: string, privacyConsent: boolean) => Promise<VerifyOtpResponse>;
   verifyMfa: (mfaToken: string, code: string) => Promise<User>;
-  requestOtp: (phone: string) => Promise<{ success: boolean; message: string }>;
+  requestOtp: (email: string) => Promise<{ success: boolean; message: string }>;
   logout: () => Promise<void>;
   checkAuth: () => Promise<void>;
   refreshUser: () => Promise<void>;
@@ -65,12 +65,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return () => window.removeEventListener('cone:admin-unauthorized', handleAdminUnauthorized);
   }, []);
 
-  const requestOtp = async (phone: string) => {
-    return apiClient.requestOtp(phone);
+  const requestOtp = async (email: string) => {
+    return apiClient.requestOtp(email);
   };
 
-  const loginWithOtp = async (phone: string, code: string, privacyConsent: boolean) => {
-    const res = await apiClient.verifyOtp(phone, code, privacyConsent);
+  const loginWithOtp = async (email: string, code: string, privacyConsent: boolean) => {
+    const res = await apiClient.verifyOtp(email, code, privacyConsent);
     if (!res.mfaRequired) {
       setUser(res.user);
       setToken(res.token);

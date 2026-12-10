@@ -5,8 +5,8 @@ import type { User } from './types';
 interface AuthState {
   user: User | null;
   loading: boolean;
-  requestCode: (phone: string) => Promise<void>;
-  verifyCode: (phone: string, code: string, consent: boolean) => Promise<void>;
+  requestCode: (email: string) => Promise<void>;
+  verifyCode: (email: string, code: string, consent: boolean) => Promise<void>;
   logout: () => Promise<void>;
   refresh: () => Promise<void>;
 }
@@ -43,13 +43,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     () => ({
       user,
       loading,
-      requestCode: (phone) => api.requestOtp(phone),
-      verifyCode: async (phone, code, consent) => {
-        const r = await api.verifyOtp(phone, code, consent);
+      requestCode: (email) => api.requestOtp(email),
+      verifyCode: async (email, code, consent) => {
+        const r = await api.verifyOtp(email, code, consent);
         if (r.mfaRequired || !r.token || !r.user) {
           throw new ApiError(
-            'staff_number',
-            'This number belongs to the Cone team. Team members sign in on the website.'
+            'staff_email',
+            'This email belongs to the Cone team. Team members sign in on the website.'
           );
         }
         await saveToken(r.token);

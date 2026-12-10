@@ -1,19 +1,19 @@
 import React, { useEffect, useState } from 'react';
-import { MapPin, User as UserIcon, Mail, ArrowRight } from 'lucide-react';
+import { MapPin, User as UserIcon, Phone, ArrowRight } from 'lucide-react';
 import { apiClient } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useRouter } from '../context/RouterContext';
 import { ErrorMessage } from '../components/ErrorMessage';
 import { isProfileComplete } from '../utils/profile';
 
-/** Shown once, right after a new customer signs in. Name and area are required. */
+/** Shown once, right after a new customer signs in. Name, phone and area are required. */
 export const ProfileSetup: React.FC = () => {
   const { user, isAuthenticated, isLoading: authLoading, refreshUser } = useAuth();
   const { navigate, queryParams, setMeta } = useRouter();
   const redirect = queryParams.get('redirect') || '/';
 
   const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
   const [area, setArea] = useState('');
   const [areas, setAreas] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
@@ -21,7 +21,7 @@ export const ProfileSetup: React.FC = () => {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    setMeta('Welcome to Cone', 'Tell us your name and area to finish setting up your account.');
+    setMeta('Welcome to Cone', 'Tell us your name, phone number and area to finish setting up your account.');
   }, []);
 
   useEffect(() => {
@@ -31,7 +31,7 @@ export const ProfileSetup: React.FC = () => {
   useEffect(() => {
     if (user) {
       setName(/^Addis User \(/.test(user.name ?? '') ? '' : user.name ?? '');
-      setEmail(user.email ?? '');
+      setPhone(user.phone ?? '');
       setArea(user.area_name ?? '');
       if (isProfileComplete(user)) navigate(redirect);
     }
@@ -47,13 +47,13 @@ export const ProfileSetup: React.FC = () => {
     const errs: Record<string, string> = {};
     if (name.trim().length < 2) errs.name = 'Please enter your name (at least 2 letters)';
     if (!area) errs.areaId = 'Please choose your area';
-    if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) errs.email = 'Enter a valid email or leave it empty';
+    if (!/^(?:\+251|251|0)?[79]\d{8}$/.test(phone.replace(/[\s-]/g, ''))) errs.phone = 'Enter a valid Ethiopian mobile number (09... or 07...)';
     setFieldErrors(errs);
     if (Object.keys(errs).length > 0) return;
 
     try {
       setSaving(true);
-      await apiClient.updateMe({ name: name.trim(), email: email.trim() ? email.trim() : null, areaId: area });
+      await apiClient.updateMe({ name: name.trim(), phone: phone.trim(), areaId: area });
       await refreshUser();
       navigate(redirect);
     } catch (err: any) {
@@ -75,7 +75,7 @@ export const ProfileSetup: React.FC = () => {
         <div>
           <h1 className="text-xl font-black text-slate-900" data-testid="welcome-heading">Welcome to Cone</h1>
           <p className="text-xs text-slate-500 mt-1">
-            Tell us who you are and where you are in Addis Ababa. Buyers see your name and area on your ads.
+            Tell us who you are and where you are in Addis Ababa. Buyers see your name and area on your ads, and your phone number only if you choose to show it.
           </p>
         </div>
 
@@ -105,12 +105,12 @@ export const ProfileSetup: React.FC = () => {
         </div>
 
         <div>
-          <label className="text-xs font-bold uppercase tracking-wider text-slate-700 block mb-1">Email (optional)</label>
+          <label className="text-xs font-bold uppercase tracking-wider text-slate-700 block mb-1">Your phone number *</label>
           <div className="relative">
-            <input value={email} onChange={(e) => setEmail(e.target.value)} className={input(fieldErrors.email)} placeholder="you@example.com" inputMode="email" />
-            <Mail className="absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
+            <input value={phone} onChange={(e) => setPhone(e.target.value)} className={input(fieldErrors.phone)} placeholder="0912345678" inputMode="tel" type="tel" />
+            <Phone className="absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
           </div>
-          {fieldErrors.email && <p className="text-xs text-rose-600 mt-1 font-medium">{fieldErrors.email}</p>}
+          {fieldErrors.phone && <p className="text-xs text-rose-600 mt-1 font-medium">{fieldErrors.phone}</p>}
         </div>
 
         <button type="submit" disabled={saving} className="w-full flex items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-60">

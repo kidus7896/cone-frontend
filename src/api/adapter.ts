@@ -77,7 +77,7 @@ export interface ApiListing {
 export interface ApiUser {
   id: string;
   name: string | null;
-  phone: string;
+  phone?: string | null;
   role: User['role'];
   createdAt: string;
   email?: string | null;
@@ -157,7 +157,7 @@ export function mapUser(u: ApiUser, lookups?: Lookups): User {
   const areaName = u.areaName ?? (u.areaId && lookups?.areaById ? lookups.areaById.get(u.areaId) : undefined);
   return {
     id: u.id,
-    phone: u.phone,
+    phone: u.phone ?? '',
     name: u.name ?? '',
     role: u.role,
     privacy_accepted: true,
@@ -589,7 +589,7 @@ export function mapAdminUser(u: ApiAdminUser): AdminUser {
   return {
     id: u.id,
     name: u.name ?? '',
-    phone: u.phone,
+    phone: u.phone ?? '',
     email: u.email ?? undefined,
     role: u.role,
     status,

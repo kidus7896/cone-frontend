@@ -1,9 +1,9 @@
 import { test, expect, type Page } from '@playwright/test';
 import { fillSixDigits, requestCode } from './helpers';
 
-async function staffSignIn(page: Page, phone: string) {
+async function staffSignIn(page: Page, email: string) {
   await page.goto('/admin/login');
-  await requestCode(page, phone);
+  await requestCode(page, email);
   await fillSixDigits(page);
   await page.getByRole('button', { name: 'Verify & Sign In' }).click();
   await expect(page.getByText('Staff Two-Factor Authentication')).toBeVisible();
@@ -28,9 +28,9 @@ test.describe('admin', () => {
     await expect(page.getByRole('checkbox')).toHaveCount(0);
   });
 
-  test('a customer number is refused on the staff page', async ({ page }) => {
+  test('a customer email is refused on the staff page', async ({ page }) => {
     await page.goto('/admin/login');
-    await requestCode(page, '0911234567');
+    await requestCode(page, 'user@cone.test');
     await fillSixDigits(page);
     await page.getByRole('button', { name: 'Verify & Sign In' }).click();
     await expect(page.getByText(/not a staff account/i)).toBeVisible();
@@ -38,14 +38,14 @@ test.describe('admin', () => {
   });
 
   test('super admin sees every tab', async ({ page }) => {
-    await staffSignIn(page, '0911239999');
+    await staffSignIn(page, 'admin@cone.test');
     for (const tab of ['Dashboard', 'Moderation Queue', 'Reports', 'Users', 'Categories', 'Areas', 'Settings', 'Audit Log']) {
       await expect(visibleTabs(page).getByText(tab, { exact: true })).toBeVisible();
     }
   });
 
   test('moderator does not see super-admin tabs', async ({ page }) => {
-    await staffSignIn(page, '0911238888');
+    await staffSignIn(page, 'moderator@cone.test');
     const tabs = visibleTabs(page);
     await expect(tabs.getByText('Moderation Queue')).toBeVisible();
     for (const tab of ['Categories', 'Areas', 'Settings', 'Audit Log']) {
@@ -54,7 +54,7 @@ test.describe('admin', () => {
   });
 
   test('moderator is sent back when opening a super-admin address', async ({ page }) => {
-    await staffSignIn(page, '0911238888');
+    await staffSignIn(page, 'moderator@cone.test');
     await page.goto('/admin/settings');
     await expect(page.getByText('Settings', { exact: true })).toHaveCount(0);
   });

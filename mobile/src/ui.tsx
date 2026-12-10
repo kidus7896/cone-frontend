@@ -37,7 +37,7 @@ export function Button({
 }
 
 export function Field({
-  label, value, onChangeText, error, placeholder, keyboardType, multiline, maxLength, hint, editable = true,
+  label, value, onChangeText, error, placeholder, keyboardType, multiline, maxLength, hint, editable = true, autoCapitalize, autoCorrect,
 }: {
   label: string;
   value: string;
@@ -49,6 +49,8 @@ export function Field({
   maxLength?: number;
   hint?: string;
   editable?: boolean;
+  autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
+  autoCorrect?: boolean;
 }) {
   return (
     <View style={{ marginBottom: 14 }}>
@@ -62,6 +64,8 @@ export function Field({
         multiline={multiline}
         maxLength={maxLength}
         editable={editable}
+        autoCapitalize={autoCapitalize}
+        autoCorrect={autoCorrect}
         style={[s.input, multiline && { minHeight: 110, textAlignVertical: 'top' }, !!error && { borderColor: colors.danger }]}
       />
       {error ? <Text style={s.error}>{error}</Text> : hint ? <Text style={s.hint}>{hint}</Text> : null}

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  Phone,
+  Mail,
   Lock,
   ArrowRight,
   ShieldCheck,
@@ -25,10 +25,9 @@ export const SignIn: React.FC<{ mode?: 'customer' | 'admin' }> = ({ mode = 'cust
 
   const redirectPath = isAdminMode ? '/admin' : queryParams.get('redirect') || '/';
 
-  // Step 1: phone input, Step 2: 6-digit SMS OTP, Step 3: 6-digit Staff MFA Authenticator code
-  const [step, setStep] = useState<'phone' | 'verify' | 'mfa'>('phone');
-  const [phone, setPhone] = useState<string>('');
-  const [detectedNetwork, setDetectedNetwork] = useState<'Ethio Telecom' | 'Safaricom Ethiopia' | null>(null);
+  // Step 1: email input, Step 2: 6-digit email code, Step 3: 6-digit Staff MFA Authenticator code
+  const [step, setStep] = useState<'email' | 'verify' | 'mfa'>('email');
+  const [email, setEmail] = useState<string>('');
 
   // 6 digit SMS code inputs
   const [otpDigits, setOtpDigits] = useState<string[]>(['', '', '', '', '', '']);
@@ -51,7 +50,7 @@ export const SignIn: React.FC<{ mode?: 'customer' | 'admin' }> = ({ mode = 'cust
     if (isAdminMode) {
       setMeta('Staff sign-in - Cone', 'Cone staff sign-in.');
     } else {
-      setMeta('Sign In to Cone - Addis Ababa Classifieds', 'Sign in with your Ethiopian mobile phone number.');
+      setMeta('Sign In to Cone - Addis Ababa Classifieds', 'Sign in with your email address. We send you a 6-digit code.');
     }
 
     const isStaff = user?.role === 'moderator' || user?.role === 'super_admin';
@@ -59,18 +58,6 @@ export const SignIn: React.FC<{ mode?: 'customer' | 'admin' }> = ({ mode = 'cust
       navigate(redirectPath);
     }
   }, [isAuthenticated, redirectPath, isAdminMode, user]);
-
-  // Network detection as user types
-  useEffect(() => {
-    const cleaned = phone.replace(/[\s\-\(\)]/g, '');
-    if (/^(?:\+251|0)?9\d*$/.test(cleaned)) {
-      setDetectedNetwork('Ethio Telecom');
-    } else if (/^(?:\+251|0)?7\d*$/.test(cleaned)) {
-      setDetectedNetwork('Safaricom Ethiopia');
-    } else {
-      setDetectedNetwork(null);
-    }
-  }, [phone]);
 
   // Countdown timer for resend
   useEffect(() => {
@@ -89,21 +76,18 @@ export const SignIn: React.FC<{ mode?: 'customer' | 'admin' }> = ({ mode = 'cust
     setError(null);
     setInfoMessage(null);
 
-    const cleaned = phone.replace(/[\s\-\(\)]/g, '');
-    const isValid = /^(?:\+251|0)?(9|7)\d{8}$/.test(cleaned);
-
-    if (!isValid) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) {
       setError({
-        code: 'INVALID_PHONE',
-        message: 'Please enter a valid Ethiopian mobile number (09.. or 07..)',
-        fields: { phone: 'Must be a 9-digit Ethiopian mobile number' },
+        code: 'INVALID_EMAIL',
+        message: 'Please enter a valid email address',
+        fields: { email: 'Enter a valid email address, like name@example.com' },
       });
       return;
     }
 
     try {
       setIsLoading(true);
-      const res = await requestOtp(phone);
+      const res = await requestOtp(email.trim());
       setInfoMessage(res.message);
       setStep('verify');
       setResendSeconds(60);
@@ -183,23 +167,23 @@ export const SignIn: React.FC<{ mode?: 'customer' | 'admin' }> = ({ mode = 'cust
     try {
       setIsLoading(true);
       // The staff page never creates accounts, so it never sends consent.
-      const res = await loginWithOtp(phone, code, isAdminMode ? false : privacyConsent);
+      const res = await loginWithOtp(email.trim(), code, isAdminMode ? false : privacyConsent);
       if (!isAdminMode && res.mfaRequired) {
         // Staff accounts have their own sign-in page; keep this page free of any staff steps.
-        setStep('phone');
+        setStep('email');
         setOtpDigits(['', '', '', '', '', '']);
         setError({
           code: 'USE_STAFF_SIGN_IN',
-          message: 'This number cannot sign in here. If you are a Cone team member, use the staff sign-in page.',
+          message: 'This email cannot sign in here. If you are a Cone team member, use the staff sign-in page.',
         });
         return;
       }
       if (isAdminMode && !res.mfaRequired) {
         // A normal customer account: sign it out again and refuse.
         await logout();
-        setStep('phone');
+        setStep('email');
         setOtpDigits(['', '', '', '', '', '']);
-        setError({ code: 'NOT_STAFF', message: 'This number is not a staff account.' });
+        setError({ code: 'NOT_STAFF', message: 'This email is not a staff account.' });
         return;
       }
       if (res.mfaRequired) {
@@ -259,20 +243,20 @@ export const SignIn: React.FC<{ mode?: 'customer' | 'admin' }> = ({ mode = 'cust
     }
   };
 
-  const heading = isAdminMode && step === 'phone'
+  const heading = isAdminMode && step === 'email'
     ? 'Staff sign-in'
-    : step === 'phone'
+    : step === 'email'
       ? t.auth.signInTitle
       : step === 'verify'
       ? t.auth.verifyTitle
       : t.auth.mfaTitle;
 
-  const subheading = isAdminMode && step === 'phone'
+  const subheading = isAdminMode && step === 'email'
     ? 'For Cone moderators and administrators only.'
-    : step === 'phone'
+    : step === 'email'
       ? t.auth.signInSub
       : step === 'verify'
-      ? t.auth.verifySub.replace('{phone}', phone)
+      ? t.auth.verifySub.replace('{email}', email.trim())
       : t.auth.mfaSub;
 
   return (
@@ -318,41 +302,36 @@ export const SignIn: React.FC<{ mode?: 'customer' | 'admin' }> = ({ mode = 'cust
             </div>
           )}
 
-          {step === 'phone' ? (
-            /* STEP 1: Phone input */
+          {step === 'email' ? (
+            /* STEP 1: Email input */
             <form onSubmit={handleRequestOtp} className="space-y-4">
               <div>
                 <label className="text-xs font-bold text-slate-800 block mb-1.5">
-                  {t.auth.phoneLabel}
+                  {t.auth.emailLabel}
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                    <Phone className="h-4 w-4" />
+                    <Mail className="h-4 w-4" />
                   </div>
                   <input
-                    type="tel"
+                    type="email"
                     required
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder={t.auth.phonePlaceholder}
-                    className={`w-full rounded-xl border py-3 pl-10 pr-28 text-sm font-semibold text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 ${
-                      error?.fields?.phone
+                    autoComplete="email"
+                    inputMode="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder={t.auth.emailPlaceholder}
+                    className={`w-full rounded-xl border py-3 pl-10 pr-4 text-sm font-semibold text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 ${
+                      error?.fields?.email
                         ? 'border-rose-400 bg-rose-50/40 focus:border-rose-500 focus:ring-rose-500/20'
                         : 'border-slate-300 bg-slate-50 focus:border-emerald-500 focus:ring-emerald-500/20'
                     }`}
                   />
-                  {detectedNetwork && (
-                    <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
-                      <span className="rounded-md bg-emerald-100 text-emerald-800 px-2 py-0.5 text-[10px] font-bold">
-                        {detectedNetwork}
-                      </span>
-                    </div>
-                  )}
                 </div>
-                {error?.fields?.phone && (
-                  <p className="text-xs text-rose-600 mt-1 font-medium">{error.fields.phone}</p>
+                {error?.fields?.email && (
+                  <p className="text-xs text-rose-600 mt-1 font-medium">{error.fields.email}</p>
                 )}
-                <p className="text-[11px] text-slate-500 mt-1.5">{t.auth.phoneHint}</p>
+                <p className="text-[11px] text-slate-500 mt-1.5">{t.auth.emailHint}</p>
               </div>
 
               {!isAdminMode && (
@@ -394,14 +373,14 @@ export const SignIn: React.FC<{ mode?: 'customer' | 'admin' }> = ({ mode = 'cust
                     <div className="grid grid-cols-2 gap-2">
                       <button
                         type="button"
-                        onClick={() => setPhone('0911238888')}
+                        onClick={() => setEmail('moderator@cone.test')}
                         className="rounded-lg bg-slate-100 hover:bg-slate-200 py-1.5 px-2 text-xs font-mono font-medium text-slate-700"
                       >
                         Moderator
                       </button>
                       <button
                         type="button"
-                        onClick={() => setPhone('0911239999')}
+                        onClick={() => setEmail('admin@cone.test')}
                         className="rounded-lg bg-emerald-50 hover:bg-emerald-100 py-1.5 px-2 text-xs font-mono font-semibold text-emerald-800 border border-emerald-200"
                       >
                         Super admin
@@ -410,17 +389,17 @@ export const SignIn: React.FC<{ mode?: 'customer' | 'admin' }> = ({ mode = 'cust
                   ) : (
                     <button
                       type="button"
-                      onClick={() => setPhone('0911234567')}
+                      onClick={() => setEmail('user@cone.test')}
                       className="rounded-lg bg-slate-100 hover:bg-slate-200 py-1.5 px-3 text-xs font-mono font-medium text-slate-700"
                     >
-                      Use a sample number
+                      Use a sample email
                     </button>
                   )}
                 </div>
               )}
             </form>
           ) : step === 'verify' ? (
-            /* STEP 2: 6-digit SMS code */
+            /* STEP 2: 6-digit email code */
             <form onSubmit={handleVerifyOtp} className="space-y-5">
               <div>
                 <label className="text-xs font-bold text-slate-800 block mb-2 text-center">
@@ -487,11 +466,11 @@ export const SignIn: React.FC<{ mode?: 'customer' | 'admin' }> = ({ mode = 'cust
                   onClick={() => {
                     setError(null);
                     setInfoMessage(null);
-                    setStep('phone');
+                    setStep('email');
                   }}
                   className="hover:text-slate-800 font-medium"
                 >
-                  &larr; {t.auth.changePhone}
+                  &larr; {t.auth.changeEmail}
                 </button>
 
                 {resendSeconds > 0 ? (
@@ -568,11 +547,11 @@ export const SignIn: React.FC<{ mode?: 'customer' | 'admin' }> = ({ mode = 'cust
                     setError(null);
                     setInfoMessage(null);
                     setMfaToken('');
-                    setStep('phone');
+                    setStep('email');
                   }}
                   className="hover:text-slate-800 font-medium"
                 >
-                  &larr; {t.auth.mfaBackToPhone}
+                  &larr; {t.auth.mfaBackToEmail}
                 </button>
               </div>
             </form>
@@ -581,7 +560,7 @@ export const SignIn: React.FC<{ mode?: 'customer' | 'admin' }> = ({ mode = 'cust
           {/* Safe authentication badge */}
           <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-center gap-1.5 text-[11px] text-slate-400">
             <ShieldCheck className="h-4 w-4 text-emerald-600" />
-            <span>{isAdminMode ? 'Staff access is logged' : 'Encrypted Ethiopian SMS verification'}</span>
+            <span>{isAdminMode ? 'Staff access is logged' : 'Passwordless sign-in by email code'}</span>
           </div>
         </div>
       </div>

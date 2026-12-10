@@ -1019,41 +1019,36 @@ class ConeApiClient {
   // -----------------------------------------------------------
 
   /**
-   * Request 6-digit OTP code to Ethiopian phone number
+   * Email a 6-digit sign-in code
    */
-  async requestOtp(phone: string): Promise<{ success: boolean; message: string }> {
-    // Validate Ethiopian phone format
-    const cleaned = phone.replace(/[\s\-\(\)]/g, '');
-    const isEthio = /^(?:\+251|0)?(9|7)\d{8}$/.test(cleaned);
-
-    if (!isEthio) {
-      throw new ConeApiError(
-        'INVALID_PHONE',
-        'Please enter a valid Ethiopian phone number starting with 09, 07, or +251.',
-        { phone: 'Must be an Ethio Telecom (09) or Safaricom (07) mobile number' }
-      );
+  async requestOtp(email: string): Promise<{ success: boolean; message: string }> {
+    email = email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+      throw new ConeApiError('INVALID_EMAIL', 'Please enter a valid email address.', {
+        email: 'Enter a valid email address, like name@example.com',
+      });
     }
 
     if (this.useMock) {
       await new Promise((res) => setTimeout(res, 400));
       return {
         success: true,
-        message: `6-digit verification code sent to ${phone}. (Mock code: 123456)`,
+        message: `6-digit code sent to ${email}. (Mock code: 123456)`,
       };
     }
 
     await this.request('/auth/otp/request', {
       method: 'POST',
-      body: JSON.stringify({ phone }),
+      body: JSON.stringify({ email }),
     });
-    return { success: true, message: `A 6-digit code was sent to ${phone}.` };
+    return { success: true, message: `We emailed a 6-digit code to ${email}.` };
   }
 
   /**
    * Verify 6-digit OTP code and exchange for bearer token (or MFA challenge for staff)
    */
   async verifyOtp(
-    phone: string,
+    email: string,
     code: string,
     privacyConsent: boolean = true
   ): Promise<VerifyOtpResponse> {
@@ -1061,11 +1056,12 @@ class ConeApiClient {
       throw new ConeApiError(
         'INVALID_OTP',
         'The verification code must be exactly 6 digits.',
-        { code: 'Enter the 6-digit SMS code' }
+        { code: 'Enter the 6-digit code from your email' }
       );
     }
 
-    const staffDemoPhone = /(9999|8888)$/.test(phone.replace(/\D/g, ''));
+    email = email.trim().toLowerCase();
+    const staffDemoPhone = /^(admin|moderator)@/.test(email);
     // The real server decides whether consent is needed (only for brand-new accounts).
     if (this.useMock && !privacyConsent && !staffDemoPhone) {
       throw new ConeApiError(
@@ -1081,21 +1077,18 @@ class ConeApiClient {
         throw new ConeApiError('OTP_EXPIRED', 'Invalid or expired verification code. Use 123456 for mock test.');
       }
 
-      const normalizedPhone = phone.startsWith('+251') ? phone : `+251${phone.replace(/^0/, '')}`;
-      const cleanedDigits = phone.replace(/\D/g, '');
-      const isStaffPhone = cleanedDigits.endsWith('9999') || cleanedDigits.endsWith('8888');
-
-      if (isStaffPhone) {
+      if (staffDemoPhone) {
         return {
           mfaRequired: true,
-          mfaToken: `mock_mfa_${cleanedDigits}`,
+          mfaToken: `mock_mfa_${email.startsWith('admin') ? 'super' : 'mod'}`,
         };
       }
 
       const mockUser: User = {
-        id: 'usr_' + cleanedDigits.slice(-6),
-        phone: normalizedPhone,
-        name: 'Addis User (' + phone.slice(-4) + ')',
+        id: 'usr_' + email.replace(/[^a-z0-9]/g, '').slice(0, 10),
+        phone: '',
+        email,
+        name: 'Addis User (' + email.split('@')[0].slice(0, 12) + ')',
         role: 'user',
         privacy_accepted: true,
         avatar_url: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80',
@@ -1119,7 +1112,7 @@ class ConeApiClient {
       mfaToken?: string;
     }>('/auth/otp/verify', {
       method: 'POST',
-      body: JSON.stringify({ phone, code, consent: privacyConsent }),
+      body: JSON.stringify({ email, code, consent: privacyConsent }),
     });
 
     if (result.mfaRequired && result.mfaToken) {
@@ -1154,7 +1147,7 @@ class ConeApiClient {
 
     if (this.useMock) {
       await new Promise((res) => setTimeout(res, 400));
-      const isSuperAdmin = mfaToken.endsWith('9999');
+      const isSuperAdmin = mfaToken.endsWith('super');
       const role: User['role'] = isSuperAdmin ? 'super_admin' : 'moderator';
       const staffUser: User = {
         id: isSuperAdmin ? 'usr_admin_01' : 'usr_mod_01',
@@ -1207,7 +1200,7 @@ class ConeApiClient {
   /**
    * Update current user profile (PATCH /me)
    */
-  async updateMe(payload: { name?: string; email?: string | null; areaId?: string | null }): Promise<User> {
+  async updateMe(payload: { name?: string; phone?: string; areaId?: string | null }): Promise<User> {
     const token = getAuthToken();
     if (!token) {
       throw new ConeApiError('UNAUTHENTICATED', 'No active session found.');
@@ -1218,7 +1211,7 @@ class ConeApiClient {
       this.mockUser = {
         ...this.mockUser,
         name: payload.name !== undefined ? payload.name.trim() : this.mockUser.name,
-        email: payload.email === null ? undefined : payload.email !== undefined ? payload.email.trim() : this.mockUser.email,
+        phone: payload.phone !== undefined ? payload.phone.trim() : this.mockUser.phone,
         area_id: payload.areaId === null ? undefined : payload.areaId !== undefined ? payload.areaId : this.mockUser.area_id,
         area_name: payload.areaId === null ? undefined : payload.areaId !== undefined ? payload.areaId : this.mockUser.area_name,
       };
@@ -1228,7 +1221,7 @@ class ConeApiClient {
     const lookups = await this.getLookups();
     const body: Record<string, any> = {};
     if (payload.name !== undefined) body.name = payload.name.trim();
-    if (payload.email !== undefined) body.email = payload.email === null ? null : payload.email.trim();
+    if (payload.phone !== undefined) body.phone = payload.phone.trim();
     if (payload.areaId !== undefined) {
       if (payload.areaId === null) {
         body.areaId = null;
@@ -2324,6 +2317,7 @@ class ConeApiClient {
         return (
           u.id.toLowerCase().includes(q) ||
           u.name.toLowerCase().includes(q) ||
+          (u.email ?? '').toLowerCase().includes(q) ||
           u.phone.replace(/\s+/g, '').toLowerCase().includes(q.replace(/\s+/g, ''))
         );
       });

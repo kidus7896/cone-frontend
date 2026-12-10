@@ -12,7 +12,7 @@ export const Account: React.FC = () => {
   const { t } = useLanguage();
 
   const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
   const [selectedArea, setSelectedArea] = useState('');
   const [areas, setAreas] = useState<string[]>([]);
 
@@ -54,7 +54,7 @@ export const Account: React.FC = () => {
 
         const u = userData.user;
         setName(u.name || '');
-        setEmail(u.email || '');
+        setPhone(u.phone || '');
         setSelectedArea(u.area_name || u.area_id || '');
         setAreas(areaList);
       } catch (err: any) {
@@ -82,8 +82,8 @@ export const Account: React.FC = () => {
       clientErrors.name = 'Name must be at least 2 characters';
     }
 
-    if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      clientErrors.email = 'Please enter a valid email address';
+    if (!/^(?:\+251|251|0)?[79]\d{8}$/.test(phone.replace(/[\s-]/g, ''))) {
+      clientErrors.phone = 'Enter a valid Ethiopian mobile number (09... or 07...)';
     }
 
     if (Object.keys(clientErrors).length > 0) {
@@ -95,7 +95,7 @@ export const Account: React.FC = () => {
       setIsSaving(true);
       await apiClient.updateMe({
         name: name.trim(),
-        email: email.trim() ? email.trim() : null,
+        phone: phone.trim(),
         areaId: selectedArea ? selectedArea : null,
       });
 
@@ -202,31 +202,6 @@ export const Account: React.FC = () => {
           )}
 
           <form onSubmit={handleSaveProfile} className="space-y-5">
-            {/* Phone Number (Read-only) */}
-            <div>
-              <div className="flex items-center justify-between">
-                <label className="text-xs font-bold uppercase tracking-wider text-slate-700 block mb-1">
-                  {t.account.phoneLabel}
-                </label>
-                <span className="flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">
-                  <Lock className="h-3 w-3" />
-                  <span>Verified</span>
-                </span>
-              </div>
-              <div className="relative mt-1">
-                <input
-                  type="text"
-                  value={user?.phone || ''}
-                  disabled
-                  className="w-full rounded-xl border border-slate-200 bg-slate-100/80 py-2.5 pl-10 pr-4 text-xs font-mono font-semibold text-slate-600 cursor-not-allowed select-all"
-                />
-                <Phone className="absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
-              </div>
-              <p className="text-[11px] text-slate-400 mt-1">
-                {t.account.phoneHint}
-              </p>
-            </div>
-
             {/* Name */}
             <div>
               <label className="text-xs font-bold uppercase tracking-wider text-slate-700 block mb-1">
@@ -256,33 +231,52 @@ export const Account: React.FC = () => {
               )}
             </div>
 
-            {/* Optional Email */}
+            {/* Contact phone (required, editable) */}
             <div>
               <label className="text-xs font-bold uppercase tracking-wider text-slate-700 block mb-1">
-                {t.account.emailLabel}
+                {t.account.phoneLabel} <span className="text-rose-500">*</span>
               </label>
               <div className="relative mt-1">
                 <input
-                  type="email"
-                  value={email}
+                  type="tel"
+                  value={phone}
                   onChange={(e) => {
-                    setEmail(e.target.value);
-                    if (fieldErrors.email) {
-                      setFieldErrors((prev) => ({ ...prev, email: '' }));
-                    }
+                    setPhone(e.target.value);
+                    if (fieldErrors.phone) setFieldErrors((prev) => ({ ...prev, phone: '' }));
                   }}
-                  placeholder={t.account.emailPlaceholder}
+                  placeholder="0912345678"
                   className={`w-full rounded-xl border py-2.5 pl-10 pr-4 text-xs font-medium text-slate-900 placeholder-slate-400 focus:outline-none transition-colors ${
-                    fieldErrors.email
+                    fieldErrors.phone
                       ? 'border-rose-400 bg-rose-50/30 focus:border-rose-500'
                       : 'border-slate-300 bg-white focus:border-emerald-500'
                   }`}
                 />
+                <Phone className="absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
+              </div>
+              {fieldErrors.phone && <p className="text-xs text-rose-600 mt-1 font-medium">{fieldErrors.phone}</p>}
+              <p className="text-[11px] text-slate-400 mt-1">{t.account.phoneHint}</p>
+            </div>
+
+            {/* Sign-in email (read-only) */}
+            <div>
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-bold uppercase tracking-wider text-slate-700 block mb-1">
+                  {t.account.emailLabel}
+                </label>
+                <span className="flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">
+                  <Lock className="h-3 w-3" />
+                  <span>Verified</span>
+                </span>
+              </div>
+              <div className="relative mt-1">
+                <input
+                  type="text"
+                  value={user?.email || ''}
+                  disabled
+                  className="w-full rounded-xl border border-slate-200 bg-slate-100/80 py-2.5 pl-10 pr-4 text-xs font-mono font-semibold text-slate-600 cursor-not-allowed select-all"
+                />
                 <Mail className="absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
               </div>
-              {fieldErrors.email && (
-                <p className="text-xs text-rose-600 mt-1 font-medium">{fieldErrors.email}</p>
-              )}
             </div>
 
             {/* Area Dropdown */}

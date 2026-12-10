@@ -173,7 +173,7 @@ export const Header: React.FC = () => {
                         {user.name || 'Cone User'}
                       </div>
                       <div className="text-[11px] text-slate-500 font-mono mt-0.5">
-                        {user.phone}
+                        {user.email || user.phone}
                       </div>
                       {user.role !== 'user' && (
                         <div className="mt-1 inline-block rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800 uppercase">

@@ -154,14 +154,14 @@ export interface ListingInput {
 }
 
 export const api = {
-  requestOtp: (phone: string) => request<void>('POST', '/auth/otp/request', { body: { phone } }),
-  verifyOtp: (phone: string, code: string, consent: boolean) =>
+  requestOtp: (email: string) => request<void>('POST', '/auth/otp/request', { body: { email } }),
+  verifyOtp: (email: string, code: string, consent: boolean) =>
     request<{ token?: string; user?: User; mfaRequired?: boolean }>('POST', '/auth/otp/verify', {
-      body: { phone, code, consent },
+      body: { email, code, consent },
     }),
   logout: () => request<void>('POST', '/auth/logout'),
   me: () => request<User>('GET', '/me'),
-  updateMe: (b: { name?: string; email?: string | null; areaId?: string | null }) =>
+  updateMe: (b: { name?: string; phone?: string; areaId?: string | null }) =>
     request<User>('PATCH', '/me', { body: b }),
   requestDeletion: () => request<void>('POST', '/me/deletion-request'),
 

@@ -43,7 +43,7 @@ export default function Account() {
         onPress: async () => {
           try {
             await api.requestDeletion();
-            setMsg({ text: 'Deletion requested. We will confirm by SMS.', kind: 'info' });
+            setMsg({ text: 'Deletion requested. We will confirm by email.', kind: 'info' });
           } catch (e) {
             setMsg({ text: e instanceof ApiError ? e.message : 'Could not send the request.', kind: 'error' });
           }
@@ -58,12 +58,12 @@ export default function Account() {
         {loading ? null : !user ? (
           <View>
             <Text style={{ color: colors.muted, marginBottom: 14 }}>Sign in to post ads, save favourites and manage your listings.</Text>
-            <Button title="Sign in with phone number" onPress={() => router.push('/signin')} />
+            <Button title="Sign in with email" onPress={() => router.push('/signin')} />
           </View>
         ) : (
           <View>
             {msg ? <Banner text={msg.text} kind={msg.kind} /> : null}
-            <Text style={{ color: colors.muted, marginBottom: 14 }}>Signed in as {user.phone}</Text>
+            <Text style={{ color: colors.muted, marginBottom: 14 }}>Signed in as {user.email ?? user.phone}</Text>
             <Field label="Your name" value={name} onChangeText={setName} placeholder="Shown to buyers" />
             <Button title="Save name" onPress={save} loading={saving} disabled={name.trim() === (user.name ?? '')} />
             <Pressable

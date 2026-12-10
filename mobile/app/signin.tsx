@@ -9,8 +9,8 @@ import { Banner, Button, Field } from '../src/ui';
 export default function SignIn() {
   const router = useRouter();
   const { requestCode, verifyCode } = useAuth();
-  const [step, setStep] = useState<'phone' | 'code'>('phone');
-  const [phone, setPhone] = useState('');
+  const [step, setStep] = useState<'email' | 'code'>('email');
+  const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -31,7 +31,7 @@ export default function SignIn() {
     setFieldErrors({});
     setBusy(true);
     try {
-      await requestCode(phone.trim());
+      await requestCode(email.trim().toLowerCase());
       setStep('code');
     } catch (e) {
       fail(e);
@@ -45,7 +45,7 @@ export default function SignIn() {
     setFieldErrors({});
     setBusy(true);
     try {
-      await verifyCode(phone.trim(), code.trim(), consent);
+      await verifyCode(email.trim().toLowerCase(), code.trim(), consent);
       if (router.canGoBack()) router.back();
       else router.replace('/');
     } catch (e) {
@@ -59,19 +59,19 @@ export default function SignIn() {
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={{ padding: 20 }} keyboardShouldPersistTaps="handled">
         <Text style={{ fontSize: 24, fontWeight: '900', color: colors.text }}>
-          {step === 'phone' ? 'Your phone number' : 'Enter the code'}
+          {step === 'email' ? 'Your email address' : 'Enter the code'}
         </Text>
         <Text style={{ color: colors.muted, marginTop: 6, marginBottom: 20 }}>
-          {step === 'phone'
-            ? 'We send a 6-digit code by SMS. No password needed.'
-            : `We sent a 6-digit code to ${phone}.`}
+          {step === 'email'
+            ? 'We email you a 6-digit code. No password needed.'
+            : `We emailed a 6-digit code to ${email.trim()}. Check your spam folder too.`}
         </Text>
         {error ? <Banner text={error} /> : null}
 
-        {step === 'phone' ? (
+        {step === 'email' ? (
           <>
-            <Field label="Phone number" value={phone} onChangeText={setPhone} keyboardType="phone-pad" placeholder="09XXXXXXXX" error={fieldErrors.phone} />
-            <Button title="Send code" onPress={sendCode} loading={busy} disabled={phone.trim().length < 9} />
+            <Field label="Email address" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} placeholder="name@example.com" error={fieldErrors.email} />
+            <Button title="Send code" onPress={sendCode} loading={busy} disabled={!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())} />
           </>
         ) : (
           <>
@@ -84,8 +84,8 @@ export default function SignIn() {
             </View>
             {fieldErrors.consent ? <Text style={{ color: colors.danger, fontSize: 12, marginBottom: 8 }}>Please accept the terms to create your account.</Text> : null}
             <Button title="Sign in" onPress={confirm} loading={busy} disabled={code.length !== 6} style={{ marginTop: 10 }} />
-            <Pressable onPress={() => { setStep('phone'); setCode(''); setError(null); }} style={{ alignItems: 'center', padding: 16 }}>
-              <Text style={{ color: colors.primaryDark, fontWeight: '600' }}>Use a different number or resend code</Text>
+            <Pressable onPress={() => { setStep('email'); setCode(''); setError(null); }} style={{ alignItems: 'center', padding: 16 }}>
+              <Text style={{ color: colors.primaryDark, fontWeight: '600' }}>Use a different email or resend code</Text>
             </Pressable>
           </>
         )}

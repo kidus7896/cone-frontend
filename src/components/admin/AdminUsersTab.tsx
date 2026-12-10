@@ -220,7 +220,7 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({ isSuperAdmin }) =>
                 </div>
 
                 <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500 font-mono">
-                  <span>{u.phone}</span>
+                  <span>{[u.email, u.phone].filter(Boolean).join(' · ')}</span>
                   <span>ID: {u.id}</span>
                 </div>
 
@@ -296,8 +296,8 @@ export const AdminUsersTab: React.FC<AdminUsersTabProps> = ({ isSuperAdmin }) =>
 
             <form onSubmit={handleConfirmStatus} className="p-5 space-y-4">
               <p className="text-xs text-slate-600">
-                Target user: <strong className="text-slate-900">{statusTarget.name || statusTarget.phone}</strong>{' '}
-                (<span className="font-mono">{statusTarget.phone}</span>)
+                Target user: <strong className="text-slate-900">{statusTarget.name || statusTarget.email || statusTarget.phone}</strong>{' '}
+                (<span className="font-mono">{statusTarget.email || statusTarget.phone}</span>)
               </p>
 
               <ErrorMessage error={statusError} onDismiss={() => setStatusError(null)} />
