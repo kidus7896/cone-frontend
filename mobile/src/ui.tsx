@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import {
-  ActivityIndicator, FlatList, Image, KeyboardTypeOptions, Modal, Pressable, StyleSheet, Text, TextInput, View,
+  ActivityIndicator, FlatList, Image, KeyboardTypeOptions, Modal, Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
@@ -104,30 +104,33 @@ export function Center({ children }: { children: React.ReactNode }) {
   return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 }}>{children}</View>;
 }
 
+// Two ads per row; each card shows the photo, the name and the price only.
+export const GRID_GAP = 10;
+export const gridProps = {
+  numColumns: 2,
+  columnWrapperStyle: { paddingHorizontal: GRID_GAP, gap: GRID_GAP, marginBottom: GRID_GAP },
+} as const;
+
 export function ListingRow({ item }: { item: ListingSummary }) {
   const router = useRouter();
+  const { width } = useWindowDimensions();
+  const cardWidth = Math.floor((width - GRID_GAP * 3) / 2);
   const img = mediaUrl(item.coverThumbUrl);
   return (
     <Pressable
       onPress={() => router.push({ pathname: '/listing/[id]', params: { id: item.id } })}
-      style={s.row}
+      style={{ width: cardWidth, backgroundColor: '#fff', borderRadius: 12, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' }}
     >
       {img ? (
-        <Image source={{ uri: img }} style={s.thumb} />
+        <Image source={{ uri: img }} style={{ width: '100%', height: cardWidth * 0.8, backgroundColor: '#f1f5f9' }} />
       ) : (
-        <View style={[s.thumb, { alignItems: 'center', justifyContent: 'center' }]}>
-          <Ionicons name="image-outline" size={26} color="#cbd5e1" />
+        <View style={{ width: '100%', height: cardWidth * 0.8, backgroundColor: '#f1f5f9', alignItems: 'center', justifyContent: 'center' }}>
+          <Ionicons name="image-outline" size={30} color="#cbd5e1" />
         </View>
       )}
-      <View style={{ flex: 1, paddingLeft: 12 }}>
-        <Text numberOfLines={2} style={{ fontSize: 15, fontWeight: '600', color: colors.text }}>{item.title}</Text>
-        <Text style={{ fontSize: 16, fontWeight: '800', color: colors.primaryDark, marginTop: 4 }}>
-          {etb(item.priceEtb)}
-          {item.negotiable ? <Text style={{ fontSize: 11, color: colors.muted, fontWeight: '500' }}>  negotiable</Text> : null}
-        </Text>
-        <Text style={{ fontSize: 12, color: colors.muted, marginTop: 4 }}>
-          {item.areaName} · {item.condition === 'new' ? 'New' : 'Used'} · {timeAgo(item.createdAt)}
-        </Text>
+      <View style={{ padding: 10 }}>
+        <Text numberOfLines={2} style={{ fontSize: 14, fontWeight: '600', color: colors.text, minHeight: 36 }}>{item.title}</Text>
+        <Text numberOfLines={1} style={{ fontSize: 15, fontWeight: '800', color: colors.primaryDark, marginTop: 4 }}>{etb(item.priceEtb)}</Text>
       </View>
     </Pressable>
   );

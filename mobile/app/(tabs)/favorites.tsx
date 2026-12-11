@@ -6,7 +6,7 @@ import { api } from '../../src/api';
 import { useAuth } from '../../src/auth';
 import { usePaged } from '../../src/paged';
 import { colors } from '../../src/theme';
-import { Banner, Button, Empty, ListingRow } from '../../src/ui';
+import { Banner, Button, Empty, ListingRow, gridProps } from '../../src/ui';
 import type { ListingSummary } from '../../src/types';
 
 export default function Favorites() {
@@ -36,6 +36,7 @@ export default function Favorites() {
             data={items}
             keyExtractor={(i) => i.id}
             renderItem={({ item }) => <ListingRow item={item} />}
+        {...gridProps}
             onEndReached={loadMore}
             ListEmptyComponent={
               loading ? <ActivityIndicator style={{ marginTop: 40 }} color={colors.primary} /> : error ? null : <Empty icon="heart-outline" title="Nothing saved yet" text="Tap the heart on an ad to keep it here." />

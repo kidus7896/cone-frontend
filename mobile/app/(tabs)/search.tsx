@@ -7,7 +7,7 @@ import { api, ListingFilters } from '../../src/api';
 import { useLookups } from '../../src/lookups';
 import { usePaged } from '../../src/paged';
 import { colors } from '../../src/theme';
-import { Banner, Button, Chip, Empty, Field, ListingRow, PickerModal, SelectBox } from '../../src/ui';
+import { Banner, Button, Chip, Empty, Field, ListingRow, PickerModal, gridProps, SelectBox } from '../../src/ui';
 import type { ListingSummary } from '../../src/types';
 
 export default function Search() {
@@ -144,6 +144,7 @@ export default function Search() {
         data={items}
         keyExtractor={(i) => i.id}
         renderItem={({ item }) => <ListingRow item={item} />}
+        {...gridProps}
         onEndReached={loadMore}
         onEndReachedThreshold={0.4}
         ListEmptyComponent={

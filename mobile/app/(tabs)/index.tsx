@@ -7,7 +7,7 @@ import { api } from '../../src/api';
 import { useLookups } from '../../src/lookups';
 import { usePaged } from '../../src/paged';
 import { colors } from '../../src/theme';
-import { Banner, Button, Chip, Empty, ListingRow } from '../../src/ui';
+import { Banner, Button, Chip, Empty, ListingRow, gridProps } from '../../src/ui';
 import type { ListingSummary } from '../../src/types';
 
 export default function Home() {
@@ -63,6 +63,7 @@ export default function Home() {
         data={items}
         keyExtractor={(i) => i.id}
         renderItem={({ item }) => <ListingRow item={item} />}
+        {...gridProps}
         ListHeaderComponent={header}
         ListEmptyComponent={!loading && !error ? <Empty icon="pricetags-outline" title="No ads yet" text="Be the first to post one." /> : null}
         onEndReached={loadMore}
