@@ -199,7 +199,7 @@ export const SignIn: React.FC<{ mode?: 'customer' | 'admin' }> = ({ mode = 'cust
       navigate(redirectPath);
     } catch (err: any) {
       if (isAdminMode && (err?.fields?.consent || err?.fields?.privacy_consent)) {
-        setError({ code: 'NOT_STAFF', message: 'This number is not a staff account.' });
+        setError({ code: 'NOT_STAFF', message: 'This email is not a staff account.' });
       } else {
         setError(err);
       }
